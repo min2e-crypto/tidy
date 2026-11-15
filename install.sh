@@ -9,12 +9,13 @@ BIN="$BIN_DIR/tidy"
 PLIST="$HOME/Library/LaunchAgents/$LABEL.plist"
 LOG_DIR="$HOME/.local/state/tidy"
 DOMAIN="gui/$(id -u)"
-APP="$HOME/Applications/Tidy 설정.app"
+APP="$HOME/Applications/Tidy.app"
+OLD_APP="$HOME/Applications/Tidy 설정.app" # 예전 이름
 
 if [[ "${1:-}" == "uninstall" ]]; then
   launchctl bootout "$DOMAIN/$LABEL" 2>/dev/null || true
   rm -f "$PLIST" "$BIN"
-  rm -rf "$APP"
+  rm -rf "$APP" "$OLD_APP"
   echo "제거했습니다. 설정(~/.config/tidy)과 기록($LOG_DIR)은 남겨 두었습니다."
   exit 0
 fi
@@ -25,7 +26,7 @@ mkdir -p "$BIN_DIR" "$LOG_DIR" "$(dirname "$PLIST")"
 install -m 755 .build/release/tidy "$BIN"
 
 # 설정 앱: Spotlight/Finder에서 열 수 있도록 .app 번들로 만든다.
-rm -rf "$APP"
+rm -rf "$APP" "$OLD_APP"
 mkdir -p "$APP/Contents/MacOS"
 install -m 755 .build/release/TidySettings "$APP/Contents/MacOS/TidySettings"
 cat > "$APP/Contents/Info.plist" <<EOF
@@ -34,7 +35,7 @@ cat > "$APP/Contents/Info.plist" <<EOF
 <plist version="1.0">
 <dict>
   <key>CFBundleIdentifier</key><string>local.tidy.settings</string>
-  <key>CFBundleName</key><string>Tidy 설정</string>
+  <key>CFBundleName</key><string>Tidy</string>
   <key>CFBundleExecutable</key><string>TidySettings</string>
   <key>CFBundlePackageType</key><string>APPL</string>
   <key>CFBundleShortVersionString</key><string>1.0</string>

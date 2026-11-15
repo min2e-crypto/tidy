@@ -48,6 +48,23 @@ final class Sandbox {
         #expect(summary == ["a.pdf->문서", "b.png->모든 PDF/PNG"])
     }
 
+    @Test func 설치파일은_먼저_모으고_7일_뒤_휴지통으로_보낸다() throws {
+        let box = try Sandbox()
+        let downloads = try box.dir("Downloads")
+        let installers = try box.dir("Downloads/설치파일")
+        try box.file("Downloads/new.dmg")
+        try box.file("Downloads/설치파일/kept.dmg")
+        let config = Config(folders: [downloads.path, installers.path], rules: [
+            Rule(name: "오래된 설치파일", ext: ["dmg"], olderThanDays: 7, action: .trash),
+            Rule(name: "설치파일", ext: ["dmg"], moveTo: installers.path),
+        ])
+        let organizer = Organizer(config: config)
+        let today = Set(organizer.plan().map { "\($0.source.lastPathComponent)->\($0.rule)" })
+        #expect(today == ["new.dmg->설치파일"]) // 설치파일 폴더 안의 파일은 제자리라 건너뜀
+        let later = organizer.plan(now: Date().addingTimeInterval(8 * 86400))
+        #expect(Set(later.map { "\($0.source.lastPathComponent)->\($0.action)" }) == ["new.dmg->trash", "kept.dmg->trash"])
+    }
+
     @Test func 자모_분리형_한글_파일명도_정규식에_맞는다() throws {
         let box = try Sandbox()
         let desktop = try box.dir("Desktop")

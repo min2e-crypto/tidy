@@ -8,7 +8,7 @@ struct TidySettingsApp: App {
     @State private var model = SettingsModel()
 
     var body: some Scene {
-        Window("Tidy 설정", id: "settings") {
+        Window("Tidy", id: "settings") {
             ContentView(model: model)
                 .frame(minWidth: 760, minHeight: 520)
         }

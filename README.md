@@ -16,7 +16,7 @@
 
 ## 설정 (`~/.config/tidy/rules.json`)
 
-`tidy init`의 기본 규칙은 바탕화면·다운로드의 파일을 모두 `~/Downloads/스크린샷`, `이미지`, `문서`, `압축파일`, `설치파일` 폴더로 모은다. 아래는 형식 예시다.
+`tidy init`의 기본 규칙은 바탕화면·다운로드의 파일을 모두 `~/Downloads/스크린샷`, `이미지`, `문서`, `압축파일`, `설치파일` 폴더로 모은다. `설치파일` 폴더도 감시해서 그 안의 dmg·pkg는 들어온 지 7일이 지나면 휴지통으로 보낸다. 아래는 형식 예시다.
 
 ```json
 {
@@ -35,14 +35,14 @@
 
 ## 설정 앱
 
-`install.sh`가 `~/Applications/Tidy 설정.app`을 만든다. Spotlight에서 "Tidy 설정"으로 연다.
+`install.sh`가 `~/Applications/Tidy.app`을 만든다. Spotlight에서 "Tidy"으로 연다.
 
 - **규칙** 탭: 규칙 추가·삭제·순서 변경, 조건과 동작 편집. 쉼표로 여러 값을 적는다(`pdf, docx`).
 - **감시 폴더** 탭: 감시할 폴더 추가·제거, 안정화 대기 시간.
 - **미리보기** 탭: 저장하지 않은 설정 기준으로 지금 정리될 파일 목록. 파일은 옮기지 않는다.
 - **저장**(⌘S): 설정 파일을 쓰고 백그라운드 감시를 다시 시작한다. 설정에 오류가 있으면 저장 버튼이 꺼지고 아래에 이유가 나온다.
 
-미리보기를 처음 열면 macOS가 "Tidy 설정"의 다운로드·바탕화면 접근 허용을 묻는다.
+미리보기를 처음 열면 macOS가 "Tidy"의 다운로드·바탕화면 접근 허용을 묻는다.
 
 ## 사용법
 
@@ -56,12 +56,14 @@ swift build -c release
 .build/release/tidy log              # 최근 기록
 ```
 
-## 자동 실행 (로그인 시)
+## 자동 실행 (로그인·재시작 시)
 
 ```bash
 ./install.sh            # ~/.local/bin/tidy 설치 + LaunchAgent(local.tidy) 등록
 ./install.sh uninstall  # 제거
 ```
+
+LaunchAgent는 `RunAtLoad`라서 맥을 재시작하고 로그인하면 자동으로 켜지고, `KeepAlive`라서 꺼지면 다시 켜진다.
 
 로그: `~/.local/state/tidy/tidy.out.log`, `tidy.err.log`
 
