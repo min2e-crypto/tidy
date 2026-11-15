@@ -48,11 +48,11 @@ let exampleConfig = """
   "folders": ["~/Downloads", "~/Desktop"],
   "settleSeconds": 2,
   "rules": [
-    { "name": "스크린샷", "nameRegex": "^(Screenshot|스크린샷|화면 기록)", "moveTo": "~/Pictures/스크린샷/{year}-{month}" },
-    { "name": "이미지", "ext": ["png", "jpg", "jpeg", "heic", "gif", "webp"], "moveTo": "~/Pictures/정리/{year}-{month}" },
-    { "name": "문서", "ext": ["pdf", "doc", "docx", "xls", "xlsx", "ppt", "pptx", "hwp", "hwpx", "txt", "md"], "moveTo": "~/Documents/정리/{year}" },
+    { "name": "스크린샷", "nameRegex": "^(Screenshot|스크린샷|화면 기록)", "moveTo": "~/Downloads/스크린샷" },
+    { "name": "이미지", "ext": ["png", "jpg", "jpeg", "heic", "gif", "webp"], "moveTo": "~/Downloads/이미지" },
+    { "name": "문서", "ext": ["pdf", "doc", "docx", "xls", "xlsx", "ppt", "pptx", "hwp", "hwpx", "txt", "md"], "moveTo": "~/Downloads/문서" },
     { "name": "압축파일", "ext": ["zip", "7z", "rar", "tar", "gz"], "moveTo": "~/Downloads/압축파일" },
-    { "name": "오래된 설치파일", "ext": ["dmg", "pkg"], "olderThanDays": 7, "action": "trash" }
+    { "name": "설치파일", "ext": ["dmg", "pkg"], "moveTo": "~/Downloads/설치파일" }
   ]
 }
 

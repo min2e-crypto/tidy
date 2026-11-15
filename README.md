@@ -16,14 +16,17 @@
 
 ## 설정 (`~/.config/tidy/rules.json`)
 
+`tidy init`의 기본 규칙은 바탕화면·다운로드의 파일을 모두 `~/Downloads/스크린샷`, `이미지`, `문서`, `압축파일`, `설치파일` 폴더로 모은다. 아래는 형식 예시다.
+
 ```json
 {
   "folders": ["~/Downloads", "~/Desktop"],
   "settleSeconds": 2,
   "rules": [
-    { "name": "스크린샷", "nameRegex": "^(Screenshot|스크린샷|화면 기록)", "moveTo": "~/Pictures/스크린샷/{year}-{month}" },
-    { "name": "문서", "ext": ["pdf", "docx", "hwp"], "moveTo": "~/Documents/정리/{year}" },
-    { "name": "오래된 설치파일", "ext": ["dmg", "pkg"], "olderThanDays": 7, "action": "trash" }
+    { "name": "스크린샷", "nameRegex": "^(Screenshot|스크린샷|화면 기록)", "moveTo": "~/Downloads/스크린샷" },
+    { "name": "문서", "ext": ["pdf", "docx", "hwp"], "moveTo": "~/Downloads/문서/{year}" },
+    { "name": "오래된 설치파일 버리기", "ext": ["dmg", "pkg"], "olderThanDays": 7, "action": "trash" },
+    { "name": "설치파일", "ext": ["dmg", "pkg"], "moveTo": "~/Downloads/설치파일" }
   ]
 }
 ```
