@@ -8,7 +8,7 @@
 - 감시 폴더의 **맨 위에 있는 파일만** 정리한다. 하위 폴더와 폴더 자체는 건드리지 않는다.
 - 규칙은 위에서부터 보고 **처음 맞는 규칙 하나만** 적용한다.
 - 한 규칙 안의 조건(`ext`, `nameContains`, `nameRegex`, `olderThanDays`)은 모두 맞아야 한다. `ext`, `nameContains`는 목록 중 하나만 맞으면 된다.
-- 건너뛰는 파일: 숨김 파일(`.DS_Store` 등), 다운로드 중인 파일(`.crdownload`, `.download`, `.part`, `.opdownload`, `.aria2`), Finder가 복사 중으로 표시한 파일.
+- 건너뛰는 파일: 숨김 파일(`.DS_Store` 등), Office 잠금 파일(`~$문서.pptx`), 다운로드 중인 파일(`.crdownload`, `.download`, `.part`, `.opdownload`, `.aria2`), Finder가 복사 중으로 표시한 파일.
 - `watch`는 폴더가 바뀌면 `settleSeconds`(기본 2초) 동안 크기·수정시각이 그대로인 파일만 옮긴다. 경과일 규칙을 위해 1시간마다 한 번 더 확인한다.
 - 같은 이름이 있으면 `파일 (1).pdf`처럼 번호를 붙인다. 덮어쓰지 않는다.
 - 삭제는 없고, `"action": "trash"`는 휴지통으로 보낸다.

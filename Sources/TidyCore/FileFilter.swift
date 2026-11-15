@@ -5,9 +5,10 @@ import Foundation
 public enum FileFilter {
     private static let incompleteSuffixes = [".crdownload", ".download", ".part", ".opdownload", ".aria2"]
 
-    /// 다운로드 중인 파일, 숨김 파일(.DS_Store, Chrome 임시 파일 포함), 폴더 아이콘 파일.
+    /// 다운로드 중인 파일, 숨김 파일(.DS_Store, Chrome 임시 파일 포함), 폴더 아이콘 파일,
+    /// Office가 문서를 열어 둘 때 만드는 잠금 파일(`~$문서.pptx`).
     public static func isIgnored(name: String) -> Bool {
-        if name.hasPrefix(".") || name == "Icon\r" { return true }
+        if name.hasPrefix(".") || name.hasPrefix("~$") || name == "Icon\r" { return true }
         let lower = name.lowercased()
         return incompleteSuffixes.contains { lower.hasSuffix($0) }
     }

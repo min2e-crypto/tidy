@@ -76,7 +76,7 @@ private func date(_ y: Int, _ m: Int, _ d: Int) -> Date {
 
 @Suite struct FileFilterTests {
     @Test(arguments: ["a.crdownload", "a.download", "a.part", "a.opdownload", "a.aria2",
-                      ".com.google.Chrome.abc", ".DS_Store", ".localized", "Icon\r", ".hidden"])
+                      ".com.google.Chrome.abc", ".DS_Store", ".localized", "Icon\r", ".hidden", "~$발표.pptx"])
     func 다운로드중이거나_시스템파일은_무시한다(name: String) {
         #expect(FileFilter.isIgnored(name: name))
     }
