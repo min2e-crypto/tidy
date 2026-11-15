@@ -16,30 +16,35 @@ public struct Organizer: Sendable {
         self.config = config
     }
 
+    private static let resourceKeys: Set<URLResourceKey> = [.isRegularFileKey, .addedToDirectoryDateKey, .creationDateKey]
+
     public func plan(now: Date = Date()) -> [PlannedAction] {
-        var result: [PlannedAction] = []
-        for folder in config.folders {
+        config.folders.flatMap { folder -> [PlannedAction] in
             let dir = URL(fileURLWithPath: PathTemplate.expandHome(folder)).standardizedFileURL
-            let keys: [URLResourceKey] = [.isRegularFileKey, .addedToDirectoryDateKey, .creationDateKey]
-            guard let items = try? FileManager.default.contentsOfDirectory(at: dir, includingPropertiesForKeys: keys) else { continue }
-            for url in items.sorted(by: { $0.lastPathComponent < $1.lastPathComponent }) {
-                let name = url.lastPathComponent
-                guard !FileFilter.isIgnored(name: name),
-                      let values = try? url.resourceValues(forKeys: Set(keys)),
-                      values.isRegularFile == true,
-                      !FileFilter.isBusy(url) else { continue }
-                let info = FileInfo(name: name, date: values.addedToDirectoryDate ?? values.creationDate ?? now)
-                guard let rule = config.rules.first(where: { $0.matches(info, now: now) }) else { continue }
-                var destination: URL?
-                if rule.action == .move, let moveTo = rule.moveTo {
-                    let destDir = URL(fileURLWithPath: PathTemplate.expand(moveTo, date: info.date)).standardizedFileURL
-                    if destDir.path == dir.path { continue } // 제자리 이동은 하지 않는다
-                    destination = destDir
-                }
-                result.append(PlannedAction(source: url, rule: rule.name, action: rule.action, destinationDir: destination))
-            }
+            let items = (try? FileManager.default.contentsOfDirectory(
+                at: dir, includingPropertiesForKeys: Array(Self.resourceKeys))) ?? []
+            return items
+                .sorted { $0.lastPathComponent < $1.lastPathComponent }
+                .compactMap { plannedAction(for: $0, in: dir, now: now) }
         }
-        return result
+    }
+
+    /// 파일 하나에 대한 계획. 건너뛸 파일이거나 맞는 규칙이 없거나 제자리 이동이면 nil.
+    private func plannedAction(for url: URL, in dir: URL, now: Date) -> PlannedAction? {
+        let name = url.lastPathComponent
+        guard !FileFilter.isIgnored(name: name),
+              let values = try? url.resourceValues(forKeys: Self.resourceKeys),
+              values.isRegularFile == true,
+              !FileFilter.isBusy(url) else { return nil }
+        let info = FileInfo(name: name, date: values.addedToDirectoryDate ?? values.creationDate ?? now)
+        guard let rule = config.rules.first(where: { $0.matches(info, now: now) }) else { return nil }
+        var destination: URL?
+        if rule.action == .move, let moveTo = rule.moveTo {
+            let destDir = URL(fileURLWithPath: PathTemplate.expand(moveTo, date: info.date)).standardizedFileURL
+            guard destDir.path != dir.path else { return nil } // 제자리 이동은 하지 않는다
+            destination = destDir
+        }
+        return PlannedAction(source: url, rule: rule.name, action: rule.action, destinationDir: destination)
     }
 
     /// 계획을 세우고 `wait` 동안 기다린 뒤, 그동안 크기·수정시각이 바뀌지 않은 파일만 돌려준다.

@@ -35,11 +35,7 @@ public struct MoveLog: Sendable {
     public func append(_ entries: [LogEntry]) throws {
         guard !entries.isEmpty else { return }
         try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
-        var data = Data()
-        for entry in entries {
-            data.append(try Self.encoder.encode(entry))
-            data.append(0x0A)
-        }
+        let data = try Self.encode(entries)
         if let handle = try? FileHandle(forWritingTo: url) {
             defer { try? handle.close() }
             try handle.seekToEnd()
@@ -47,6 +43,15 @@ public struct MoveLog: Sendable {
         } else {
             try data.write(to: url)
         }
+    }
+
+    private static func encode(_ entries: [LogEntry]) throws -> Data {
+        var data = Data()
+        for entry in entries {
+            data.append(try encoder.encode(entry))
+            data.append(0x0A)
+        }
+        return data
     }
 
     public func entries() throws -> [LogEntry] {
@@ -77,9 +82,8 @@ public struct MoveLog: Sendable {
                 onError("\(entry.to): \(error.localizedDescription)")
             }
         }
-        let remaining = all.filter { $0.batch != batch }
-        try? fm.removeItem(at: url)
-        try append(remaining)
+        // 기록 파일을 통째로 바꿔 써서 중간에 끊겨도 기록이 사라지지 않게 한다.
+        try Self.encode(all.filter { $0.batch != batch }).write(to: url, options: .atomic)
         return restored
     }
 }

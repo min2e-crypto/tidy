@@ -64,7 +64,7 @@ final class SettingsModel {
     var hasChanges: Bool { config != saved }
 
     func load() {
-        let loaded = (try? Config.load(from: configURL)) ?? Config(folders: ["~/Downloads", "~/Desktop"], rules: [])
+        let loaded = (try? Config.load(from: configURL)) ?? Config.example
         folders = loaded.folders
         rules = loaded.rules.map(RuleDraft.init)
         settleSeconds = loaded.settleSeconds ?? 2

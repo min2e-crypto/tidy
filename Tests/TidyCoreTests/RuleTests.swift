@@ -77,6 +77,16 @@ private func date(_ y: Int, _ m: Int, _ d: Int) -> Date {
         #expect(!text.contains("nameRegex")) // 비어 있는 조건은 쓰지 않는다
     }
 
+    @Test func 기본_설정은_올바르고_다운로드_안으로_모은다() {
+        let example = Config.example
+        #expect(example.validate().isEmpty)
+        #expect(example.rules.compactMap(\.moveTo).allSatisfy { $0.hasPrefix("~/Downloads/") })
+        let trash = example.rules.firstIndex { $0.action == .trash }
+        let move = example.rules.firstIndex { $0.moveTo == "~/Downloads/설치파일" }
+        #expect(trash != nil && move != nil && trash! < move!) // 휴지통 규칙이 먼저 걸려야 한다
+        #expect(example.folders.contains("~/Downloads/설치파일"))
+    }
+
     @Test func 쉼표로_구분한_입력을_목록으로_바꾼다() {
         #expect(Rule.list(from: " png, .JPG ,,pdf ") == ["png", ".JPG", "pdf"])
         #expect(Rule.list(from: "  ") == nil)
