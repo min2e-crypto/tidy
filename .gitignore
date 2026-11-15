@@ -1,0 +1,17 @@
+# 빌드 산출물
+.build/
+/Packages
+*.xcodeproj
+.swiftpm/
+DerivedData/
+
+# 로컬 환경·시크릿
+.env
+.env.*
+*.local.json
+
+# 로그
+*.log
+
+# macOS
+.DS_Store

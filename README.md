@@ -1,0 +1,64 @@
+# tidy
+
+다운로드·바탕화면 폴더를 규칙대로 자동 정리하는 개인용 macOS 명령줄 도구.
+[Forel](https://github.com/lab421/forel)을 분석해 얻은 아이디어(다운로드 중 파일 제외, 안정화 대기, 이름 충돌 번호 붙이기, 되돌리기)만 가져와 새로 작성했다. Forel 코드는 복사하지 않았다.
+
+## 동작 방식
+
+- 감시 폴더의 **맨 위에 있는 파일만** 정리한다. 하위 폴더와 폴더 자체는 건드리지 않는다.
+- 규칙은 위에서부터 보고 **처음 맞는 규칙 하나만** 적용한다.
+- 한 규칙 안의 조건(`ext`, `nameContains`, `nameRegex`, `olderThanDays`)은 모두 맞아야 한다. `ext`, `nameContains`는 목록 중 하나만 맞으면 된다.
+- 건너뛰는 파일: 숨김 파일(`.DS_Store` 등), 다운로드 중인 파일(`.crdownload`, `.download`, `.part`, `.opdownload`, `.aria2`), Finder가 복사 중으로 표시한 파일.
+- `watch`는 폴더가 바뀌면 `settleSeconds`(기본 2초) 동안 크기·수정시각이 그대로인 파일만 옮긴다. 경과일 규칙을 위해 1시간마다 한 번 더 확인한다.
+- 같은 이름이 있으면 `파일 (1).pdf`처럼 번호를 붙인다. 덮어쓰지 않는다.
+- 삭제는 없고, `"action": "trash"`는 휴지통으로 보낸다.
+- 모든 이동은 `~/.local/state/tidy/log.jsonl`에 기록되고 `tidy undo`로 마지막 묶음부터 되돌릴 수 있다.
+
+## 설정 (`~/.config/tidy/rules.json`)
+
+```json
+{
+  "folders": ["~/Downloads", "~/Desktop"],
+  "settleSeconds": 2,
+  "rules": [
+    { "name": "스크린샷", "nameRegex": "^(Screenshot|스크린샷|화면 기록)", "moveTo": "~/Pictures/스크린샷/{year}-{month}" },
+    { "name": "문서", "ext": ["pdf", "docx", "hwp"], "moveTo": "~/Documents/정리/{year}" },
+    { "name": "오래된 설치파일", "ext": ["dmg", "pkg"], "olderThanDays": 7, "action": "trash" }
+  ]
+}
+```
+
+`moveTo`에는 `{year}`, `{month}`, `{day}`를 쓸 수 있다. 날짜는 파일이 폴더에 들어온 날짜(없으면 생성일)다.
+
+## 사용법
+
+```bash
+swift build -c release
+.build/release/tidy init             # 예시 설정 생성
+.build/release/tidy check            # 설정 검사 + 지금 정리될 파일 목록
+.build/release/tidy run --dry-run    # 미리보기
+.build/release/tidy run              # 한 번 정리
+.build/release/tidy undo             # 마지막 정리 되돌리기
+.build/release/tidy log              # 최근 기록
+```
+
+## 자동 실행 (로그인 시)
+
+```bash
+./install.sh            # ~/.local/bin/tidy 설치 + LaunchAgent(local.tidy) 등록
+./install.sh uninstall  # 제거
+```
+
+로그: `~/.local/state/tidy/tidy.out.log`, `tidy.err.log`
+
+### 권한
+
+macOS는 다운로드·바탕화면 폴더 접근을 앱별로 막는다. launchd로 실행한 `tidy`가 `Operation not permitted`를 남기면
+**시스템 설정 → 개인정보 보호 및 보안 → 전체 디스크 접근 권한**에 `~/.local/bin/tidy`를 추가한 뒤
+`launchctl kickstart -k gui/$(id -u)/local.tidy`로 다시 시작한다.
+
+## 개발
+
+```bash
+swift test
+```
