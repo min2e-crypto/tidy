@@ -7,6 +7,7 @@ let package = Package(
     targets: [
         .target(name: "TidyCore"),
         .executableTarget(name: "tidy", dependencies: ["TidyCore"]),
+        .executableTarget(name: "TidySettings", dependencies: ["TidyCore"]),
         .testTarget(name: "TidyCoreTests", dependencies: ["TidyCore"]),
     ]
 )

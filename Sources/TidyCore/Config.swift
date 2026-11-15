@@ -37,6 +37,12 @@ public struct Rule: Codable, Equatable, Sendable {
         action = try c.decodeIfPresent(RuleAction.self, forKey: .action) ?? .move
     }
 
+    /// 설정 화면의 "png, jpg" 같은 입력을 목록으로 바꾼다. 비어 있으면 nil(조건 없음).
+    public static func list(from text: String) -> [String]? {
+        let items = text.split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
+        return items.isEmpty ? nil : items
+    }
+
     var hasCondition: Bool {
         ext != nil || nameContains != nil || nameRegex != nil || olderThanDays != nil
     }
@@ -94,6 +100,13 @@ public struct Config: Codable, Equatable, Sendable {
 
     public static func load(from url: URL) throws -> Config {
         try decode(Data(contentsOf: url))
+    }
+
+    public func save(to url: URL) throws {
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes]
+        try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try encoder.encode(self).write(to: url, options: .atomic)
     }
 
     /// 사람이 읽을 수 있는 오류 목록. 비어 있으면 정상.

@@ -63,6 +63,25 @@ private func date(_ y: Int, _ m: Int, _ d: Int) -> Date {
         #expect(config.validate().isEmpty)
     }
 
+    @Test func 저장한_설정을_다시_읽으면_같다() throws {
+        let box = try Sandbox()
+        let url = box.root.appendingPathComponent("sub/rules.json")
+        let config = Config(folders: ["~/Downloads"], rules: [
+            Rule(name: "문서", ext: ["pdf"], moveTo: "~/Documents/{year}"),
+            Rule(name: "설치파일", ext: ["dmg"], olderThanDays: 7, action: .trash),
+        ], settleSeconds: 2)
+        try config.save(to: url)
+        #expect(try Config.load(from: url) == config)
+        let text = try String(contentsOf: url, encoding: .utf8)
+        #expect(text.contains("\"~/Documents/{year}\"")) // 슬래시를 이스케이프하지 않는다
+        #expect(!text.contains("nameRegex")) // 비어 있는 조건은 쓰지 않는다
+    }
+
+    @Test func 쉼표로_구분한_입력을_목록으로_바꾼다() {
+        #expect(Rule.list(from: " png, .JPG ,,pdf ") == ["png", ".JPG", "pdf"])
+        #expect(Rule.list(from: "  ") == nil)
+    }
+
     @Test func 잘못된_규칙을_찾아낸다() {
         let config = Config(folders: [], rules: [
             Rule(name: "조건없음", moveTo: "~/x"),
