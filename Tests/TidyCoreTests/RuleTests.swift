@@ -87,6 +87,12 @@ private func date(_ y: Int, _ m: Int, _ d: Int) -> Date {
         #expect(example.folders.contains("~/Downloads/설치파일"))
     }
 
+    @Test func 기본_설정은_스크린샷만_바로_옮기고_나머지는_하루_뒤에_옮긴다() {
+        for rule in Config.example.rules where rule.action != .trash {
+            #expect(rule.olderThanDays == (rule.name == "스크린샷" ? nil : 1), "\(rule.name)")
+        }
+    }
+
     @Test func 쉼표로_구분한_입력을_목록으로_바꾼다() {
         #expect(Rule.list(from: " png, .JPG ,,pdf ") == ["png", ".JPG", "pdf"])
         #expect(Rule.list(from: "  ") == nil)
