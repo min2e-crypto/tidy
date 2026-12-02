@@ -1,15 +1,15 @@
 # tidy
 
 다운로드·바탕화면에 쌓이는 파일을 규칙대로 자동 정리하는 macOS용 개인 도구입니다.
-로그인하면 백그라운드에서 폴더를 감시하고, 새 파일이 생기면 `~/Downloads` 안의 분류 폴더로 옮깁니다.
+로그인하면 백그라운드에서 폴더를 감시하고, 스크린샷은 바로, 나머지 파일은 받은 지 하루가 지나면 `~/Downloads` 안의 분류 폴더로 옮깁니다. 받은 직후에는 제자리에 있어서 바로 열어볼 수 있습니다.
 
 ```
 ~/Downloads
 ├── 스크린샷/    ← 바탕화면·다운로드의 스크린샷, 화면 기록
-├── 이미지/      ← png, jpg, heic, gif, webp …
-├── 문서/        ← pdf, docx, xlsx, pptx, hwp, txt, md …
-├── 압축파일/    ← zip, 7z, rar, tar, gz
-└── 설치파일/    ← dmg, pkg (들어온 지 7일이 지나면 휴지통으로)
+├── 이미지/      ← png, jpg, heic, gif, webp … (하루 뒤)
+├── 문서/        ← pdf, docx, xlsx, pptx, hwp, txt, md … (하루 뒤)
+├── 압축파일/    ← zip, 7z, rar, tar, gz (하루 뒤)
+└── 설치파일/    ← dmg, pkg (하루 뒤, 설치파일 폴더에 들어온 지 7일이 지나면 휴지통으로)
 ```
 
 ## 특징
@@ -82,9 +82,9 @@ Launchpad나 Spotlight에서 **Tidy**를 엽니다.
   "settleSeconds": 2,
   "rules": [
     { "name": "스크린샷", "nameRegex": "^(Screenshot|스크린샷|화면 기록)", "moveTo": "~/Downloads/스크린샷" },
-    { "name": "문서", "ext": ["pdf", "docx", "hwp"], "moveTo": "~/Downloads/문서/{year}" },
+    { "name": "문서", "ext": ["pdf", "docx", "hwp"], "olderThanDays": 1, "moveTo": "~/Downloads/문서/{year}" },
     { "name": "오래된 설치파일", "ext": ["dmg", "pkg"], "olderThanDays": 7, "action": "trash" },
-    { "name": "설치파일", "ext": ["dmg", "pkg"], "moveTo": "~/Downloads/설치파일" }
+    { "name": "설치파일", "ext": ["dmg", "pkg"], "olderThanDays": 1, "moveTo": "~/Downloads/설치파일" }
   ]
 }
 ```
@@ -97,7 +97,7 @@ Launchpad나 Spotlight에서 **Tidy**를 엽니다.
 | `rules[].ext` | 확장자 목록. 대소문자와 앞의 점은 무시합니다. 하나만 맞으면 됩니다. |
 | `rules[].nameContains` | 파일명에 들어갈 글자 목록. 대소문자를 무시하고, 하나만 맞으면 됩니다. |
 | `rules[].nameRegex` | 파일명 정규식. |
-| `rules[].olderThanDays` | 폴더에 들어온 지 며칠이 지난 파일만 해당합니다. |
+| `rules[].olderThanDays` | 폴더에 들어온 지 며칠이 지난 파일만 해당합니다. 감시는 1시간마다 폴더를 다시 훑으므로 기한이 지난 뒤 1시간 안에 처리됩니다. |
 | `rules[].action` | `move`(기본) 또는 `trash`(휴지통). |
 | `rules[].moveTo` | 옮길 폴더. `{year}`, `{month}`, `{day}`는 파일이 폴더에 들어온 날짜로 바뀝니다. 없는 폴더는 만듭니다. |
 
